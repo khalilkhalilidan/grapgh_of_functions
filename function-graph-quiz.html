@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>اختبار قراءة الرسوم البيانية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root {
+  --bg: oklch(0.97 0.012 95);
+  --surface: oklch(0.995 0.004 95);
+  --fg: oklch(0.28 0.03 250);
+  --muted: oklch(0.48 0.02 250);
+  --border: oklch(0.88 0.015 95);
+  --accent: oklch(0.58 0.14 165);
+  --accent-soft: oklch(0.94 0.04 165);
+  --success: oklch(0.62 0.16 150);
+  --success-bg: oklch(0.95 0.05 150);
+  --danger: oklch(0.58 0.19 25);
+  --danger-bg: oklch(0.95 0.04 25);
+  --warn: oklch(0.72 0.14 75);
+  --graph-line: oklch(0.48 0.14 250);
+  --grid: oklch(0.90 0.01 95);
+  --axis: oklch(0.55 0.02 250);
+  --font-display: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Sans", ui-monospace, monospace;
+  --radius: 14px;
+  --shadow: 0 1px 2px oklch(0.3 0.02 250 / 0.06), 0 8px 24px oklch(0.3 0.02 250 / 0.06);
+  --header-h: 64px;
+  --tabs-h: 56px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+.app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Header ── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+  background: color-mix(in oklch, var(--surface) 92%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: white;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px oklch(0.58 0.14 165 / 0.35);
+}
+
+.brand-mark svg { width: 20px; height: 20px; }
+
+.brand-text h1 {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-text p {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+
+.score-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+.score-pill strong {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ── Branch tabs ── */
+.tabs-wrap {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 30;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tabs::-webkit-scrollbar { height: 4px; }
+.tabs::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  border: 1px solid transparent;
+  transition: background .15s, color .15s, border-color .15s;
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.tab:hover { background: var(--bg); color: var(--fg); }
+.tab[aria-selected="true"] {
+  background: var(--accent-soft);
+  color: oklch(0.35 0.1 165);
+  border-color: color-mix(in oklch, var(--accent) 30%, transparent);
+  font-weight: 600;
+}
+
+.tab .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  flex-shrink: 0;
+}
+.tab.done .dot { background: var(--success); }
+.tab.partial .dot { background: var(--warn); }
+.tab[aria-selected="true"] .dot { background: var(--accent); }
+
+/* ── Main layout ── */
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 900px) {
+  .main {
+    grid-template-columns: 1.05fr 1fr;
+    align-items: start;
+    padding: 24px;
+    gap: 24px;
+  }
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.graph-card { padding: 16px; }
+@media (min-width: 600px) { .graph-card { padding: 20px; } }
+
+.graph-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.graph-head h2 {
+  font-family: var(--font-display);
+  font-size: clamp(18px, 2.5vw, 22px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.graph-head .meta {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.formula {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  direction: ltr;
+  unicode-bidi: isolate;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--fg);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: min(52vh, 480px);
+  border-radius: 12px;
+  overflow: hidden;
+  background: oklch(0.99 0.005 95);
+  border: 1px solid var(--border);
+}
+
+.canvas-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.axis-hint {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  font-family: var(--font-mono);
+  direction: ltr;
+}
+
+/* ── Quiz panel ── */
+.quiz-card { padding: 16px; display: flex; flex-direction: column; gap: 18px; }
+@media (min-width: 600px) { .quiz-card { padding: 20px; } }
+
+.q-block { display: flex; flex-direction: column; gap: 10px; }
+
+.q-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.q-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.options {
+  display: grid;
+  gap: 8px;
+}
+
+.opt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  text-align: right;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-size: 15px;
+  font-weight: 500;
+  transition: border-color .15s, background .15s, transform .1s;
+}
+
+.opt:hover:not(:disabled) {
+  border-color: color-mix(in oklch, var(--accent) 45%, var(--border));
+  background: var(--bg);
+}
+
+.opt:active:not(:disabled) { transform: scale(0.99); }
+
+.opt-key {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  flex-shrink: 0;
+  background: var(--bg);
+}
+
+.opt-text {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+  font-size: 14px;
+  letter-spacing: 0.01em;
+}
+
+.opt-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  opacity: 0;
+  display: grid;
+  place-items: center;
+}
+.opt-icon svg { width: 18px; height: 18px; }
+
+.opt.correct {
+  border-color: var(--success);
+  background: var(--success-bg);
+  color: oklch(0.32 0.08 150);
+}
+.opt.correct .opt-key {
+  border-color: color-mix(in oklch, var(--success) 40%, var(--border));
+  background: white;
+  color: var(--success);
+}
+.opt.correct .opt-icon { opacity: 1; color: var(--success); }
+
+.opt.wrong {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+  color: oklch(0.35 0.1 25);
+}
+.opt.wrong .opt-key {
+  border-color: color-mix(in oklch, var(--danger) 40%, var(--border));
+  background: white;
+  color: var(--danger);
+}
+.opt.wrong .opt-icon { opacity: 1; color: var(--danger); }
+
+.opt:disabled { cursor: default; }
+.opt.dimmed:not(.correct):not(.wrong) {
+  opacity: 0.45;
+}
+
+.feedback {
+  min-height: 0;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 0 4px;
+  color: var(--muted);
+}
+.feedback.ok { color: var(--success); }
+.feedback.bad { color: var(--danger); }
+
+/* ── Nav footer ── */
+.nav-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: background .15s, transform .1s, opacity .15s;
+}
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  box-shadow: 0 4px 14px oklch(0.58 0.14 165 / 0.3);
+  flex: 1;
+  min-width: 120px;
+}
+.btn-primary:hover:not(:disabled) {
+  background: color-mix(in oklch, var(--accent) 90%, black);
+}
+
+.btn-ghost {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--fg);
+}
+.btn-ghost:hover:not(:disabled) { background: var(--surface); }
+
+.progress-bar {
+  height: 4px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 2px;
+}
+.progress-bar > i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 4px;
+  transition: width .35s ease;
+}
+
+.sub-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.sub-tab {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+}
+.sub-tab[aria-selected="true"] {
+  background: var(--fg);
+  color: var(--surface);
+  border-color: var(--fg);
+}
+.sub-tab.done { box-shadow: inset 0 0 0 1.5px var(--success); }
+
+/* ── Done overlay ── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: oklch(0.2 0.02 250 / 0.45);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.overlay.open { display: flex; }
+
+.overlay-card {
+  width: min(420px, 100%);
+  background: var(--surface);
+  border-radius: 20px;
+  padding: 28px 24px;
+  text-align: center;
+  box-shadow: 0 24px 64px oklch(0.2 0.03 250 / 0.25);
+  border: 1px solid var(--border);
+}
+
+.overlay-card h3 {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 12px 0 8px;
+}
+
+.overlay-card p { color: var(--muted); font-size: 15px; margin-bottom: 20px; }
+
+.big-score {
+  font-family: var(--font-mono);
+  font-size: 48px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--accent);
+  line-height: 1;
+}
+
+/* ── Welcome strip ── */
+.hint-strip {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+<div class="app" data-od-id="app-root">
+
+  <header class="topbar" data-od-id="topbar">
+    <div class="brand" data-od-id="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12h18M12 3v18"/>
+          <path d="M4 16c3-8 6-10 8-6s5 10 8 4"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 data-od-id="app-title">اختبار الرسوم البيانية</h1>
+        <p>اقرأ الشكل · اختر المجال والمدى</p>
+      </div>
+    </div>
+    <div class="score-pill" data-od-id="score-pill" aria-live="polite">
+      <span>النتيجة</span>
+      <strong id="scoreText">0 / 0</strong>
+    </div>
+  </header>
+
+  <div class="tabs-wrap" data-od-id="branch-tabs-wrap">
+    <nav class="tabs" id="branchTabs" role="tablist" aria-label="فروع الاختبار" data-od-id="branch-tabs"></nav>
+    <div class="progress-bar" aria-hidden="true"><i id="progressFill"></i></div>
+  </div>
+
+  <main class="main" data-od-id="main">
+    <section class="card graph-card" data-od-id="graph-panel">
+      <div class="graph-head">
+        <div>
+          <h2 id="itemTitle" data-od-id="item-title">—</h2>
+          <p class="meta" id="itemMeta" data-od-id="item-meta"></p>
+        </div>
+        <div class="formula" id="formulaEl" data-od-id="formula" dir="ltr">f(x)</div>
+      </div>
+      <div class="sub-tabs" id="subTabs" data-od-id="sub-tabs" hidden></div>
+      <div class="canvas-wrap" data-od-id="canvas-wrap">
+        <canvas id="graphCanvas" width="640" height="640" aria-label="الرسم البياني للدالة"></canvas>
+      </div>
+      <div class="axis-hint"><span>−6</span><span>x →</span><span>+6</span></div>
+    </section>
+
+    <section class="card quiz-card" data-od-id="quiz-panel">
+      <p class="hint-strip" data-od-id="hint">
+        انظر إلى الرسم البياني ثم أجب عن <strong>مجال الدالة</strong> و<strong>مداها</strong>. كل سؤال له أربعة خيارات.
+      </p>
+
+      <div class="q-block" data-od-id="q-domain">
+        <div class="q-label">
+          <span class="q-num">١</span>
+          <span>ما مجال الدالة؟</span>
+        </div>
+        <div class="options" id="domainOpts" role="group" aria-label="خيارات المجال"></div>
+        <div class="feedback" id="domainFb" data-od-id="domain-feedback"></div>
+      </div>
+
+      <div class="q-block" data-od-id="q-range">
+        <div class="q-label">
+          <span class="q-num">٢</span>
+          <span>ما مدى الدالة؟</span>
+        </div>
+        <div class="options" id="rangeOpts" role="group" aria-label="خيارات المدى"></div>
+        <div class="feedback" id="rangeFb" data-od-id="range-feedback"></div>
+      </div>
+
+      <div class="nav-row" data-od-id="nav-row">
+        <button type="button" class="btn btn-ghost" id="btnPrev" data-od-id="btn-prev">السابق</button>
+        <button type="button" class="btn btn-primary" id="btnNext" data-od-id="btn-next">التالي</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="overlay" id="doneOverlay" data-od-id="done-overlay" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+  <div class="overlay-card">
+    <div class="big-score" id="finalScore">0%</div>
+    <h3 id="doneTitle">أحسنت!</h3>
+    <p id="doneMsg">أكملت جميع أسئلة الاختبار.</p>
+    <button type="button" class="btn btn-primary" id="btnRestart" style="width:100%" data-od-id="btn-restart">إعادة الاختبار</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ── Icons ── */
+  const ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+  const ICON_NO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  const KEYS = ["أ", "ب", "ج", "د"];
+
+  /* ── Branches & items ──
+     فترات: [ ] فقط — مغلق = القيمة معنا، مفتوح ] [ = ليست معنا. قيم مفردة: {} */
+  const BRANCHES = [
+    {
+      id: "linear",
+      label: "خطية",
+      items: [
+        {
+          id: "lin-pos",
+          title: "مستقيم ميله موجب",
+          formula: "f(x) = 2x − 1",
+          fn: (x) => 2 * x - 1,
+          domain: "ℝ",
+          range: "ℝ",
+          domainOpts: ["ℝ", "[0, +∞[", "]−∞, 0]", "[−1, 1]"],
+          rangeOpts: ["ℝ", "[0, +∞[", "]−∞, 0]", "{2}"],
+          note: "خط يميل للأعلى يميناً"
+        },
+        {
+          id: "lin-neg",
+          title: "مستقيم ميله سالب",
+          formula: "f(x) = −x + 2",
+          fn: (x) => -x + 2,
+          domain: "ℝ",
+          range: "ℝ",
+          domainOpts: ["ℝ", "]0, +∞[", "[2, +∞[", "∅"],
+          rangeOpts: ["ℝ", "[0, +∞[", "]−∞, 2]", "{−1}"],
+          note: "خط يميل للأسفل يميناً"
+        },
+        {
+          id: "lin-horiz",
+          title: "مستقيم أفقي",
+          formula: "f(x) = 3",
+          fn: () => 3,
+          domain: "ℝ",
+          range: "{3}",
+          domainOpts: ["ℝ", "{3}", "[0, 3]", "]−∞, 3]"],
+          rangeOpts: ["{3}", "ℝ", "[0, +∞[", "]−∞, 3]"],
+          note: "دالة ثابتة — موازية لمحور x"
+        },
+        {
+          id: "lin-vert",
+          title: "خط شاقولي (ليس دالة)",
+          formula: "x = 2",
+          fn: null,
+          vertical: 2,
+          domain: "{2}",
+          range: "ℝ",
+          domainOpts: ["{2}", "ℝ", "[2, +∞[", "]−∞, 2]"],
+          rangeOpts: ["ℝ", "{2}", "[0, +∞[", "∅"],
+          note: "خط عمودي — لا يمثّل دالة بـ x"
+        }
+      ]
+    },
+    {
+      id: "quadratic",
+      label: "درجة ثانية",
+      items: [
+        {
+          id: "quad-up",
+          title: "قطع مكافئ للأعلى",
+          formula: "f(x) = x² − 2",
+          fn: (x) => x * x - 2,
+          domain: "ℝ",
+          range: "[−2, +∞[",
+          domainOpts: ["ℝ", "[−2, +∞[", "]−∞, 0]", "[0, +∞["],
+          rangeOpts: ["[−2, +∞[", "ℝ", "]−∞, −2]", "[0, +∞["],
+          note: "فتحة لأعلى — رأس عند (0, −2)"
+        },
+        {
+          id: "quad-down",
+          title: "قطع مكافئ للأسفل",
+          formula: "f(x) = −x² + 4",
+          fn: (x) => -x * x + 4,
+          domain: "ℝ",
+          range: "]−∞, 4]",
+          domainOpts: ["ℝ", "[−2, 2]", "]−∞, 4]", "[0, +∞["],
+          rangeOpts: ["]−∞, 4]", "ℝ", "[4, +∞[", "[0, 4]"],
+          note: "فتحة لأسفل — رأس عند (0, 4)"
+        }
+      ]
+    },
+    {
+      id: "cubic",
+      label: "درجة ثالثة",
+      items: [
+        {
+          id: "cub-pos",
+          title: "تكعيبية — معامل موجب",
+          formula: "f(x) = x³ − x",
+          fn: (x) => x * x * x - x,
+          domain: "ℝ",
+          range: "ℝ",
+          domainOpts: ["ℝ", "[−1, 1]", "]0, +∞[", "]−∞, 0]"],
+          rangeOpts: ["ℝ", "[−1, 1]", "[0, +∞[", "]−∞, 0]"],
+          note: "من −∞ إلى +∞ — معامل x³ موجب"
+        },
+        {
+          id: "cub-neg",
+          title: "تكعيبية — معامل سالب",
+          formula: "f(x) = −x³ + 2x",
+          fn: (x) => -x * x * x + 2 * x,
+          domain: "ℝ",
+          range: "ℝ",
+          domainOpts: ["ℝ", "[−2, 2]", "]−∞, 0[", "[0, +∞["],
+          rangeOpts: ["ℝ", "[−2, 2]", "]−∞, 0]", "{0}"],
+          note: "من +∞ إلى −∞ — معامل x³ سالب"
+        }
+      ]
+    },
+    {
+      id: "radical",
+      label: "جذرية",
+      items: [
+        {
+          id: "rad-sqrt",
+          title: "جذر تربيعي",
+          formula: "f(x) = √x",
+          fn: (x) => (x >= 0 ? Math.sqrt(x) : NaN),
+          domain: "[0, +∞[",
+          range: "[0, +∞[",
+          domainOpts: ["[0, +∞[", "ℝ", "]−∞, 0]", "]0, +∞["],
+          rangeOpts: ["[0, +∞[", "ℝ", "]−∞, 0]", "[1, +∞["],
+          note: "يبدأ من الأصل ويمتد يميناً للأعلى",
+          xMin: -1, xMax: 6
+        },
+        {
+          id: "rad-sqrt-sub",
+          title: "جذر لفرق مربعات",
+          formula: "f(x) = √(4 − x²)",
+          fn: (x) => {
+            const v = 4 - x * x;
+            return v >= 0 ? Math.sqrt(v) : NaN;
+          },
+          domain: "[−2, 2]",
+          range: "[0, 2]",
+          domainOpts: ["[−2, 2]", "ℝ", "[0, 2]", "]−∞, 2]"],
+          rangeOpts: ["[0, 2]", "[−2, 2]", "ℝ", "]−∞, 2]"],
+          note: "نصف دائرة علوية — مركز الأصل",
+          xMin: -3, xMax: 3
+        }
+      ]
+    },
+    {
+      id: "rational",
+      label: "كسرية",
+      items: [
+        {
+          id: "rat-linear",
+          title: "كسرية خطية / خطية",
+          formula: "f(x) = (x + 1) / (x − 2)",
+          fn: (x) => {
+            if (Math.abs(x - 2) < 0.04) return NaN;
+            return (x + 1) / (x - 2);
+          },
+          domain: "ℝ \\ {2}",
+          range: "ℝ \\ {1}",
+          domainOpts: ["ℝ \\ {2}", "ℝ", "ℝ \\ {1}", "]2, +∞["],
+          rangeOpts: ["ℝ \\ {1}", "ℝ", "ℝ \\ {2}", "[0, +∞["],
+          note: "خط مقارب شاقولي x=2 وأفقي y=1",
+          asymptoteX: 2,
+          asymptoteY: 1
+        }
+      ]
+    },
+    {
+      id: "log",
+      label: "لوغاريتم",
+      items: [
+        {
+          id: "log-ln",
+          title: "لوغاريتم طبيعي",
+          formula: "f(x) = ln(x − 1)",
+          fn: (x) => (x > 1.02 ? Math.log(x - 1) : NaN),
+          domain: "]1, +∞[",
+          range: "ℝ",
+          domainOpts: ["]1, +∞[", "ℝ", "[1, +∞[", "]0, +∞["],
+          rangeOpts: ["ℝ", "]0, +∞[", "[0, +∞[", "]1, +∞["],
+          note: "معرّفة عندما x − 1 > 0",
+          xMin: -1, xMax: 7,
+          asymptoteX: 1
+        }
+      ]
+    },
+    {
+      id: "exp",
+      label: "أسيّة",
+      items: [
+        {
+          id: "exp-e",
+          title: "دالة أسيّة",
+          formula: "f(x) = e^{x − 1}",
+          fn: (x) => Math.exp(x - 1),
+          domain: "ℝ",
+          range: "]0, +∞[",
+          domainOpts: ["ℝ", "]0, +∞[", "[0, +∞[", "]−∞, 0]"],
+          rangeOpts: ["]0, +∞[", "ℝ", "[0, +∞[", "[1, +∞["],
+          note: "نمو أسي — تقارب أفقي y = 0",
+          asymptoteY: 0
+        }
+      ]
+    },
+    {
+      id: "trig",
+      label: "مثلثية",
+      items: [
+        {
+          id: "trig-sin",
+          title: "جيب",
+          formula: "f(x) = sin(x)",
+          fn: (x) => Math.sin(x),
+          domain: "ℝ",
+          range: "[−1, 1]",
+          domainOpts: ["ℝ", "[−π, π]", "[−1, 1]", "]0, 2π["],
+          rangeOpts: ["[−1, 1]", "ℝ", "[0, 1]", "]−1, 1["],
+          note: "موجة دورية بين −1 و 1",
+          xMin: -Math.PI * 1.5,
+          xMax: Math.PI * 1.5
+        },
+        {
+          id: "trig-cos",
+          title: "جيب تمام",
+          formula: "f(x) = cos(x)",
+          fn: (x) => Math.cos(x),
+          domain: "ℝ",
+          range: "[−1, 1]",
+          domainOpts: ["ℝ", "[0, 2π]", "[−1, 1]", "∅"],
+          rangeOpts: ["[−1, 1]", "ℝ", "[0, 1]", "]−∞, 1]"],
+          note: "موجة دورية — تبدأ من 1 عند x=0",
+          xMin: -Math.PI * 1.5,
+          xMax: Math.PI * 1.5
+        },
+        {
+          id: "trig-tan",
+          title: "ظل",
+          formula: "f(x) = tan(x)",
+          fn: (x) => {
+            const c = Math.cos(x);
+            if (Math.abs(c) < 0.06) return NaN;
+            return Math.sin(x) / c;
+          },
+          domain: "ℝ \\ {π/2 + kπ}",
+          range: "ℝ",
+          domainOpts: ["ℝ \\ {π/2 + kπ}", "ℝ", "[−π/2, π/2]", "]−π, π["],
+          rangeOpts: ["ℝ", "[−1, 1]", "]−∞, 0]", "[0, +∞["],
+          note: "خطوط مقاربة عند π/2 + kπ",
+          xMin: -Math.PI * 0.9,
+          xMax: Math.PI * 0.9
+        }
+      ]
+    }
+  ];
+
+  /* ── State ── */
+  const answers = {}; // itemId -> { domain?: bool, range?: bool, dPick?: n, rPick?: n }
+  let bIdx = 0;
+  let iIdx = 0;
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("graphCanvas");
+  const ctx = canvas.getContext("2d");
+
+  function flatCount() {
+    return BRANCHES.reduce((n, b) => n + b.items.length, 0);
+  }
+
+  function answeredCount() {
+    let n = 0;
+    BRANCHES.forEach((b) =>
+      b.items.forEach((it) => {
+        const a = answers[it.id];
+        if (a && a.domain !== undefined) n++;
+        if (a && a.range !== undefined) n++;
+      })
+    );
+    return n;
+  }
+
+  function correctCount() {
+    let n = 0;
+    BRANCHES.forEach((b) =>
+      b.items.forEach((it) => {
+        const a = answers[it.id];
+        if (a && a.domain === true) n++;
+        if (a && a.range === true) n++;
+      })
+    );
+    return n;
+  }
+
+  function totalQuestions() {
+    return flatCount() * 2;
+  }
+
+  function branchStatus(bi) {
+    const items = BRANCHES[bi].items;
+    let done = 0;
+    let partial = 0;
+    items.forEach((it) => {
+      const a = answers[it.id] || {};
+      const d = a.domain !== undefined;
+      const r = a.range !== undefined;
+      if (d && r) done++;
+      else if (d || r) partial++;
+    });
+    if (done === items.length) return "done";
+    if (done + partial > 0) return "partial";
+    return "";
+  }
+
+  function itemDone(it) {
+    const a = answers[it.id] || {};
+    return a.domain !== undefined && a.range !== undefined;
+  }
+
+  /* ── Graph drawing ── */
+  function drawGraph(item) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const css = canvas.clientWidth || 640;
+    const size = Math.max(280, css);
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const W = size;
+    const H = size;
+    const pad = 28;
+    const xMin = item.xMin != null ? item.xMin : -6;
+    const xMax = item.xMax != null ? item.xMax : 6;
+    const yMin = item.yMin != null ? item.yMin : -6;
+    const yMax = item.yMax != null ? item.yMax : 6;
+
+    const toX = (x) => pad + ((x - xMin) / (xMax - xMin)) * (W - 2 * pad);
+    const toY = (y) => H - pad - ((y - yMin) / (yMax - yMin)) * (H - 2 * pad);
+
+    // bg
+    ctx.fillStyle = getCss("--bg") || "#f7f6f2";
+    ctx.fillRect(0, 0, W, H);
+
+    // grid
+    ctx.strokeStyle = getCss("--grid") || "#e4e2da";
+    ctx.lineWidth = 1;
+    for (let g = Math.ceil(xMin); g <= Math.floor(xMax); g++) {
+      ctx.beginPath();
+      ctx.moveTo(toX(g), pad);
+      ctx.lineTo(toX(g), H - pad);
+      ctx.stroke();
+    }
+    for (let g = Math.ceil(yMin); g <= Math.floor(yMax); g++) {
+      ctx.beginPath();
+      ctx.moveTo(pad, toY(g));
+      ctx.lineTo(W - pad, toY(g));
+      ctx.stroke();
+    }
+
+    // axes
+    ctx.strokeStyle = getCss("--axis") || "#7a7f8a";
+    ctx.lineWidth = 1.5;
+    // x-axis
+    if (yMin <= 0 && yMax >= 0) {
+      ctx.beginPath();
+      ctx.moveTo(pad, toY(0));
+      ctx.lineTo(W - pad, toY(0));
+      ctx.stroke();
+    }
+    // y-axis
+    if (xMin <= 0 && xMax >= 0) {
+      ctx.beginPath();
+      ctx.moveTo(toX(0), pad);
+      ctx.lineTo(toX(0), H - pad);
+      ctx.stroke();
+    }
+
+    // axis arrows + labels
+    ctx.fillStyle = getCss("--muted") || "#6b7280";
+    ctx.font = "11px IBM Plex Sans, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("x", W - pad + 10, toY(0) + 4);
+    ctx.textAlign = "left";
+    ctx.fillText("y", toX(0) + 6, pad - 6);
+
+    // tick labels
+    ctx.fillStyle = getCss("--muted") || "#6b7280";
+    ctx.font = "10px IBM Plex Sans, sans-serif";
+    ctx.textAlign = "center";
+    for (let g = Math.ceil(xMin); g <= Math.floor(xMax); g++) {
+      if (g === 0) continue;
+      ctx.fillText(String(g), toX(g), toY(0) + 14);
+    }
+    ctx.textAlign = "right";
+    for (let g = Math.ceil(yMin); g <= Math.floor(yMax); g++) {
+      if (g === 0) continue;
+      ctx.fillText(String(g), toX(0) - 6, toY(g) + 3);
+    }
+
+    // asymptotes
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = getCss("--danger") || "#c44";
+    ctx.lineWidth = 1.2;
+    if (item.asymptoteX != null) {
+      ctx.beginPath();
+      ctx.moveTo(toX(item.asymptoteX), pad);
+      ctx.lineTo(toX(item.asymptoteX), H - pad);
+      ctx.stroke();
+    }
+    if (item.asymptoteY != null) {
+      ctx.beginPath();
+      ctx.moveTo(pad, toY(item.asymptoteY));
+      ctx.lineTo(W - pad, toY(item.asymptoteY));
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    const lineColor = getCss("--graph-line") || "#3b6fd4";
+
+    // vertical line (not a function)
+    if (item.vertical != null) {
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(toX(item.vertical), pad);
+      ctx.lineTo(toX(item.vertical), H - pad);
+      ctx.stroke();
+      return;
+    }
+
+    // plot fn
+    if (!item.fn) return;
+    ctx.strokeStyle = lineColor;
+    ctx.lineWidth = 2.6;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+
+    const steps = Math.floor(W * 2.5);
+    let drawing = false;
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const x = xMin + (i / steps) * (xMax - xMin);
+      let y;
+      try {
+        y = item.fn(x);
+      } catch (e) {
+        y = NaN;
+      }
+      if (!Number.isFinite(y) || y < yMin - 2 || y > yMax + 2) {
+        drawing = false;
+        continue;
+      }
+      const px = toX(x);
+      const py = toY(y);
+      if (!drawing) {
+        ctx.moveTo(px, py);
+        drawing = true;
+      } else {
+        ctx.lineTo(px, py);
+      }
+    }
+    ctx.stroke();
+  }
+
+  function getCss(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  /* ── Options UI ── */
+  function shuffleInPlace(arr, seed) {
+    // deterministic shuffle from item id hash so order stable per item
+    let s = 0;
+    for (let i = 0; i < seed.length; i++) s = (s * 31 + seed.charCodeAt(i)) >>> 0;
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      const j = s % (i + 1);
+      const t = a[i];
+      a[i] = a[j];
+      a[j] = t;
+    }
+    return a;
+  }
+
+  function renderOptions(container, kind, item) {
+    container.innerHTML = "";
+    const correct = kind === "domain" ? item.domain : item.range;
+    const raw = kind === "domain" ? item.domainOpts : item.rangeOpts;
+    const opts = shuffleInPlace(raw, item.id + "-" + kind);
+    const ans = answers[item.id] || {};
+    const picked = kind === "domain" ? ans.dPick : ans.rPick;
+    const result = kind === "domain" ? ans.domain : ans.range;
+    const locked = result !== undefined;
+
+    opts.forEach((text, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "opt";
+      btn.setAttribute("data-od-id", "opt-" + kind + "-" + idx);
+      btn.innerHTML =
+        '<span class="opt-key">' +
+        KEYS[idx] +
+        '</span><span class="opt-text"></span><span class="opt-icon"></span>';
+      btn.querySelector(".opt-text").textContent = text;
+
+      if (locked) {
+        btn.disabled = true;
+        if (text === correct) {
+          btn.classList.add("correct");
+          btn.querySelector(".opt-icon").innerHTML = ICON_OK;
+        } else if (idx === picked) {
+          btn.classList.add("wrong");
+          btn.querySelector(".opt-icon").innerHTML = ICON_NO;
+        } else {
+          btn.classList.add("dimmed");
+        }
+      }
+
+      btn.addEventListener("click", () => {
+        if (answers[item.id] && answers[item.id][kind] !== undefined) return;
+        const ok = text === correct;
+        if (!answers[item.id]) answers[item.id] = {};
+        answers[item.id][kind] = ok;
+        if (kind === "domain") answers[item.id].dPick = idx;
+        else answers[item.id].rPick = idx;
+        renderAll();
+        maybeFinish();
+      });
+
+      container.appendChild(btn);
+    });
+  }
+
+  function renderFeedback(el, kind, item) {
+    const ans = answers[item.id] || {};
+    const r = ans[kind];
+    el.className = "feedback";
+    if (r === undefined) {
+      el.textContent = "";
+      return;
+    }
+    if (r) {
+      el.classList.add("ok");
+      el.textContent = "إجابة صحيحة";
+    } else {
+      el.classList.add("bad");
+      const correct = kind === "domain" ? item.domain : item.range;
+      el.textContent = "خطأ — الإجابة الصحيحة: " + correct;
+    }
+  }
+
+  /* ── Tabs ── */
+  function renderBranchTabs() {
+    const nav = $("branchTabs");
+    nav.innerHTML = "";
+    BRANCHES.forEach((b, bi) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tab " + branchStatus(bi);
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", bi === bIdx ? "true" : "false");
+      btn.setAttribute("data-od-id", "tab-" + b.id);
+      btn.innerHTML = '<span class="dot"></span><span></span>';
+      btn.querySelector("span:last-child").textContent = b.label;
+      btn.addEventListener("click", () => {
+        bIdx = bi;
+        iIdx = 0;
+        renderAll();
+      });
+      nav.appendChild(btn);
+    });
+  }
+
+  function renderSubTabs() {
+    const wrap = $("subTabs");
+    const branch = BRANCHES[bIdx];
+    if (branch.items.length <= 1) {
+      wrap.hidden = true;
+      wrap.innerHTML = "";
+      return;
+    }
+    wrap.hidden = false;
+    wrap.innerHTML = "";
+    branch.items.forEach((it, ii) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sub-tab" + (itemDone(it) ? " done" : "");
+      btn.setAttribute("aria-selected", ii === iIdx ? "true" : "false");
+      btn.setAttribute("data-od-id", "sub-" + it.id);
+      btn.textContent = it.title;
+      btn.addEventListener("click", () => {
+        iIdx = ii;
+        renderAll();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function updateScore() {
+    const c = correctCount();
+    const a = answeredCount();
+    $("scoreText").textContent = c + " / " + totalQuestions();
+    const pct = (a / totalQuestions()) * 100;
+    $("progressFill").style.width = pct + "%";
+  }
+
+  function currentItem() {
+    return BRANCHES[bIdx].items[iIdx];
+  }
+
+  function renderAll() {
+    const item = currentItem();
+    const branch = BRANCHES[bIdx];
+
+    $("itemTitle").textContent = item.title;
+    $("itemMeta").textContent = branch.label + (item.note ? " · " + item.note : "");
+    $("formulaEl").textContent = item.formula;
+
+    renderBranchTabs();
+    renderSubTabs();
+    drawGraph(item);
+    renderOptions($("domainOpts"), "domain", item);
+    renderOptions($("rangeOpts"), "range", item);
+    renderFeedback($("domainFb"), "domain", item);
+    renderFeedback($("rangeFb"), "range", item);
+    updateScore();
+
+    // nav
+    const flat = [];
+    BRANCHES.forEach((b, bi) => b.items.forEach((_, ii) => flat.push({ bi, ii })));
+    const pos = flat.findIndex((p) => p.bi === bIdx && p.ii === iIdx);
+    $("btnPrev").disabled = pos <= 0;
+    $("btnNext").textContent = pos >= flat.length - 1 ? "إنهاء" : "التالي";
+  }
+
+  function go(delta) {
+    const flat = [];
+    BRANCHES.forEach((b, bi) => b.items.forEach((_, ii) => flat.push({ bi, ii })));
+    const pos = flat.findIndex((p) => p.bi === bIdx && p.ii === iIdx);
+    const next = pos + delta;
+    if (next < 0) return;
+    if (next >= flat.length) {
+      maybeFinish(true);
+      return;
+    }
+    bIdx = flat[next].bi;
+    iIdx = flat[next].ii;
+    renderAll();
+  }
+
+  function maybeFinish(force) {
+    const all =
+      answeredCount() === totalQuestions() ||
+      (force && answeredCount() > 0);
+    if (!all && !force) return;
+    if (force && answeredCount() < totalQuestions()) {
+      // still allow finish view with partial
+    }
+    if (!force && answeredCount() < totalQuestions()) return;
+
+    const c = correctCount();
+    const t = totalQuestions();
+    const pct = Math.round((c / t) * 100);
+    $("finalScore").textContent = pct + "%";
+    $("doneTitle").textContent =
+      pct >= 80 ? "أداء ممتاز!" : pct >= 50 ? "جيد — واصل التمرين" : "حاول مرة أخرى";
+    $("doneMsg").textContent =
+      "أجبتَ صحيحاً على " + c + " من " + t + " سؤالاً" +
+      (answeredCount() < t ? " (لم تُكمل كل الأسئلة)" : "") + ".";
+    $("doneOverlay").classList.add("open");
+  }
+
+  $("btnPrev").addEventListener("click", () => go(-1));
+  $("btnNext").addEventListener("click", () => go(1));
+  $("btnRestart").addEventListener("click", () => {
+    Object.keys(answers).forEach((k) => delete answers[k]);
+    bIdx = 0;
+    iIdx = 0;
+    $("doneOverlay").classList.remove("open");
+    renderAll();
+  });
+
+  window.addEventListener("resize", () => drawGraph(currentItem()));
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

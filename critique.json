@@ -1,0 +1,26 @@
+{
+  "kind": "critique-panel",
+  "score": 4,
+  "axes": {
+    "clarity": {
+      "score": 4,
+      "notes": "Graph + domain/range MCQs are clear; RTL Arabic labels and LTR math notation are separated cleanly."
+    },
+    "hierarchy": {
+      "score": 4,
+      "notes": "Sticky branch tabs, graph card, then quiz panel; score pill and progress bar orient the student."
+    },
+    "typography": {
+      "score": 4,
+      "notes": "IBM Plex Sans Arabic for UI; mono for formulas and interval answers; tracking on labels."
+    },
+    "motion": {
+      "score": 3,
+      "notes": "Light press/hover only; correct/wrong state change is instant — acceptable for quiz focus."
+    },
+    "brand": {
+      "score": 4,
+      "notes": "Human/approachable education palette: warm paper bg, teal accent, green/red feedback — no indigo slop."
+    }
+  }
+}
